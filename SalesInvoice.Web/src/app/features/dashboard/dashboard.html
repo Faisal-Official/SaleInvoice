@@ -1,0 +1,76 @@
+<div class="dashboard">
+  <section class="welcome-card">
+    <div>
+      <span class="eyebrow">Today overview</span>
+      <h1>Sales Dashboard</h1>
+      <p>Monitor invoices, sales activity, stock and company operations.</p>
+    </div>
+    <a class="welcome-action" routerLink="/invoices/create">
+      <span>＋</span>
+      <div><strong>Create Invoice</strong><small>Start a new sale</small></div>
+    </a>
+  </section>
+
+  @if (loading()) {
+    <section class="metrics">
+      @for (item of [1,2,3,4]; track item) { <article class="metric-card skeleton-card"></article> }
+    </section>
+  } @else {
+    <section class="metrics">
+      <article class="metric-card blue">
+        <div class="metric-icon">▤</div>
+        <div><span>Total Invoices</span><strong>{{ count() }}</strong><small>All recorded invoices</small></div>
+      </article>
+      <article class="metric-card green">
+        <div class="metric-icon">₨</div>
+        <div><span>Total Sales</span><strong>{{ total() | number:'1.2-2' }}</strong><small>Combined grand total</small></div>
+      </article>
+      <article class="metric-card violet">
+        <div class="metric-icon">＋</div>
+        <div><span>Today's Invoices</span><strong>{{ todayCount() }}</strong><small>Created today</small></div>
+      </article>
+      <article class="metric-card orange">
+        <div class="metric-icon">●</div>
+        <div><span>System Status</span><strong class="online">Active</strong><small>API connected</small></div>
+      </article>
+    </section>
+  }
+
+  <section class="dashboard-grid">
+    <div class="card recent-card">
+      <div class="card-head">
+        <div><span class="eyebrow">Latest activity</span><h2>Recent Invoices</h2></div>
+        <a routerLink="/invoices">View all <span>→</span></a>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Invoice</th><th>Date</th><th>Payment</th><th>Created By</th><th class="amount">Total</th></tr></thead>
+          <tbody>
+            @for (row of invoices(); track row.id) {
+              <tr>
+                <td><span class="invoice-badge">{{ row.invoiceNumber }}</span></td>
+                <td>{{ row.invoiceDate | date:'dd MMM yyyy' }}</td>
+                <td><span class="payment-pill">{{ row.paymentMethodName }}</span></td>
+                <td>{{ row.createdByName }}</td>
+                <td class="amount"><strong>{{ row.grandTotal | number:'1.2-2' }}</strong></td>
+              </tr>
+            } @empty {
+              <tr><td colspan="5"><div class="empty-state"><span>▤</span><strong>No invoices yet</strong><small>Create your first invoice to begin.</small></div></td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <aside class="card quick-card">
+      <div class="card-head"><div><span class="eyebrow">Shortcuts</span><h2>Quick Actions</h2></div></div>
+      <div class="quick-actions">
+        <a routerLink="/invoices/create"><span class="quick-icon blue-bg">＋</span><div><strong>New Invoice</strong><small>Create and print sale</small></div><b>→</b></a>
+        <a routerLink="/stock-in"><span class="quick-icon green-bg">▦</span><div><strong>Add Stock</strong><small>Manual stock entry</small></div><b>→</b></a>
+        <a routerLink="/brands"><span class="quick-icon purple-bg">◆</span><div><strong>Manage Brands</strong><small>Brand master data</small></div><b>→</b></a>
+        <a routerLink="/settings"><span class="quick-icon orange-bg">⚙</span><div><strong>Company Settings</strong><small>Logo and invoice text</small></div><b>→</b></a>
+      </div>
+    </aside>
+  </section>
+</div>

@@ -1,0 +1,88 @@
+<section class="products-page">
+  <div class="products-hero">
+    <div>
+      <span class="eyebrow">Product Setup</span>
+      <h1>Products</h1>
+      <p>Manage tyre sizes and product records.</p>
+    </div>
+    <button type="button" (click)="downloadTemplate()">⇩ Product Template</button>
+  </div>
+  @if (message()) {
+  <div class="notice">✓ {{ message() }}</div>
+  }
+  <div class="product-card">
+    <div class="card-head">
+      <div>
+        <span class="eyebrow">Product Directory</span>
+        <h2>All Products / Sizes</h2>
+      </div>
+      <span class="record-count">{{ products().length }} records</span>
+    </div>
+    <div class="toolbar">
+      <div class="field">
+        <span>Product / Size</span>
+        <input [(ngModel)]="productName" placeholder="195/65R15">
+      </div>
+      <div class="field">
+        <span>Description</span>
+        <input [(ngModel)]="productDescription" placeholder="Optional description">
+      </div>
+      <button type="button" class="add-btn" (click)="addProduct()">＋ Add Product</button>
+      <label class="upload-btn">⇧ Upload Excel
+        <input type="file" accept=".xlsx" (change)="upload($event)">
+      </label>
+    </div>
+    <div class="table-tools">
+      <label class="search-box"><span>⌕</span><input type="search" [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange()" placeholder="Search products..."></label>
+      <label class="page-size">Show<select [(ngModel)]="pageSize" (ngModelChange)="onPageSizeChange()"><option [ngValue]="10">10</option><option [ngValue]="25">25</option><option [ngValue]="50">50</option></select>entries</label>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Size / Product</th>
+            <th>Description</th>
+            <th class="actions-head">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of pagedRows(products(), ['name', 'description']); track row.id; let i = $index) {
+          <tr>
+            <td>{{ (page - 1) * pageSize + i + 1 }}</td>
+            <td><span class="product-badge">{{ row.name }}</span></td>
+            <td>{{ row.description || '-' }}</td>
+            <td class="actions">
+              <button type="button" class="icon-btn delete-btn" (click)="deleteProduct(row.id)" title="Delete product" [attr.aria-label]="'Delete ' + row.name">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M9 3h6l1 2h4v2H4V5h4l1-2Zm-3 6h12l-1 11H7L6 9Zm4 2v7h2v-7h-2Zm4 0v7h2v-7h-2Z"/>
+                </svg>
+              </button>
+            </td>
+          </tr>
+          }
+          @empty {
+          <tr>
+            <td colspan="4">
+              <div class="empty-state">
+                <strong>No products found</strong>
+                <small>Add manually or upload an Excel file.</small>
+              </div>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="pagination-bar">
+      <span>Showing {{ showingStart(products(), ['name', 'description']) }} to {{ showingEnd(products(), ['name', 'description']) }} of {{ filteredRows(products(), ['name', 'description']).length }} entries</span>
+      <div class="pagination">
+        <button type="button" (click)="goToPage(page - 1, totalPages(products(), ['name', 'description']))" [disabled]="page === 1">‹</button>
+        @for (item of pages(products(), ['name', 'description']); track item) {
+        <button type="button" [class.active]="page === item" (click)="goToPage(item, totalPages(products(), ['name', 'description']))">{{ item }}</button>
+        }
+        <button type="button" (click)="goToPage(page + 1, totalPages(products(), ['name', 'description']))" [disabled]="page === totalPages(products(), ['name', 'description'])">›</button>
+      </div>
+    </div>
+  </div>
+</section>

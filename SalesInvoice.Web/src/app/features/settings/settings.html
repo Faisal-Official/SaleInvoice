@@ -1,0 +1,61 @@
+<div class="settings-page">
+  <div class="settings-hero">
+    <div>
+      <span class="eyebrow">Business Profile</span>
+      <h1>Company Settings</h1>
+      <p>Manage your company identity, contact details and invoice documents.</p>
+    </div>
+  </div>
+
+  @if (message()) { <div class="notice">✓ {{ message() }}</div> }
+
+  <form class="settings-layout" (ngSubmit)="save()">
+    <section class="logo-card">
+      <div class="section-head">
+        <div class="section-icon">▣</div>
+        <div><span>Brand identity</span><h2>Company Logo</h2></div>
+      </div>
+
+      <div class="logo-preview">
+        @if (model.logoUrl) {
+          <img [src]="logoUrl" alt="Company logo">
+        } @else {
+          <div class="logo-empty"><span>▧</span><strong>No Logo</strong><small>Upload PNG, JPG or WEBP</small></div>
+        }
+      </div>
+
+      <div class="logo-actions">
+        <label class="upload-btn">
+          <span>↑</span> Upload Logo
+          <input type="file" accept=".png,.jpg,.jpeg,.webp" (change)="uploadLogo($event)">
+        </label>
+        @if (model.logoUrl) { <button type="button" class="remove-btn" (click)="removeLogo()" title="Remove logo" aria-label="Remove company logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2Zm-3 6h12l-1 11H7L6 9Zm4 2v7h2v-7h-2Zm4 0v7h2v-7h-2Z"/></svg></button> }
+      </div>
+    </section>
+
+    <section class="details-card">
+      <div class="card-head">
+        <div>
+          <span class="eyebrow">Company Information</span>
+          <h2>Business Details</h2>
+        </div>
+        <span class="autosave-label">Saved company profile</span>
+      </div>
+
+      <div class="form-grid">
+        <label class="field"><span>Company Name</span><input [(ngModel)]="model.companyName" name="companyName" placeholder="Enter company name"></label>
+        <label class="field"><span>Phone</span><input [(ngModel)]="model.phone" name="phone" placeholder="Enter phone number"></label>
+        <label class="field"><span>Email Address</span><input type="email" [(ngModel)]="model.email" name="email" placeholder="company@example.com"></label>
+        <label class="field"><span>Address</span><input [(ngModel)]="model.address" name="address" placeholder="Enter company address"></label>
+
+        <label class="field full"><span>Terms &amp; Conditions</span><textarea [(ngModel)]="model.termsAndConditions" name="terms" placeholder="Enter invoice terms and conditions"></textarea></label>
+        <label class="field full"><span>Warranty Text</span><textarea [(ngModel)]="model.warrantyText" name="warranty" placeholder="Enter warranty information"></textarea></label>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="cancel-btn" (click)="load()">Reset Changes</button>
+        <button type="submit" class="save-btn">Save Settings</button>
+      </div>
+    </section>
+  </form>
+</div>

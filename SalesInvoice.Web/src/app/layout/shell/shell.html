@@ -1,0 +1,69 @@
+<div class="app-shell" [class.sidebar-open]="sidebarOpen()">
+  <div class="sidebar-overlay" (click)="closeSidebar()"></div>
+
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <div class="logo">
+        @if (logoUrl) {
+          <span class="company-logo"><img [src]="logoUrl" alt="Company Logo"></span>
+        } @else {
+          <span class="company-logo fallback-logo">SI</span>
+        }
+        <div><strong>{{ companyName || 'Sales Invoice' }}</strong><small>SIMS</small></div>
+      </div>
+      <button class="close-sidebar" type="button" (click)="closeSidebar()" aria-label="Close menu">×</button>
+    </div>
+
+    <nav>
+      <a routerLink="/dashboard" routerLinkActive="active" (click)="closeSidebar()">
+        <span class="nav-icon">⌂</span><span>Dashboard</span>
+      </a>
+
+      <button class="menu-group" type="button" (click)="toggleSetup()">
+        <span class="nav-icon">⚙</span><span>Setup</span><b>{{ setupOpen() ? '⌃' : '⌄' }}</b>
+      </button>
+      @if (setupOpen()) {
+        <a class="sub-link" routerLink="/brands" routerLinkActive="active" (click)="closeSidebar()"><span>Brands</span></a>
+        <a class="sub-link" routerLink="/products" routerLinkActive="active" (click)="closeSidebar()"><span>Products</span></a>
+        <a class="sub-link" routerLink="/users" routerLinkActive="active" (click)="closeSidebar()"><span>Users</span></a>
+        <a class="sub-link" routerLink="/salesmen" routerLinkActive="active" (click)="closeSidebar()"><span>Salesmen</span></a>
+        <a class="sub-link" routerLink="/settings" routerLinkActive="active" (click)="closeSidebar()"><span>Company Settings</span></a>
+      }
+
+      <button class="menu-group" type="button" (click)="toggleTransaction()">
+        <span class="nav-icon">▤</span><span>Transaction</span><b>{{ transactionOpen() ? '⌃' : '⌄' }}</b>
+      </button>
+      @if (transactionOpen()) {
+        <a class="sub-link" routerLink="/invoices" routerLinkActive="active" (click)="closeSidebar()"><span>Sale Invoice</span></a>
+        <a class="sub-link" routerLink="/stock-in" routerLinkActive="active" (click)="closeSidebar()"><span>Stock In</span></a>
+      }
+
+      <button class="menu-group" type="button" (click)="toggleReports()">
+        <span class="nav-icon">▧</span><span>Reports</span><b>{{ reportsOpen() ? '⌃' : '⌄' }}</b>
+      </button>
+      @if (reportsOpen()) {
+        <a class="sub-link" routerLink="/invoice-report" routerLinkActive="active" (click)="closeSidebar()"><span>Invoice Report</span></a>
+      }
+    </nav>
+
+    <div class="sidebar-footer">
+      <span class="status-dot"></span>
+      <div><strong>System Online</strong><small>API connected</small></div>
+    </div>
+  </aside>
+
+  <main class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-button" type="button" (click)="toggleSidebar()" aria-label="Open menu">☰</button>
+        <div class="breadcrumb"><span>Workspace</span><b>/</b><strong>Sales Management</strong></div>
+      </div>
+      <div class="user-menu">
+        <div class="user-avatar">{{ auth.currentUser()?.fullName?.charAt(0) || 'U' }}</div>
+        <div class="user-copy"><strong>{{ auth.currentUser()?.fullName }}</strong><small>Administrator</small></div>
+        <button type="button" (click)="auth.logout()">Logout</button>
+      </div>
+    </header>
+    <section class="page"><router-outlet /></section>
+  </main>
+</div>

@@ -1,0 +1,29 @@
+<section class="masters-page">
+  <div class="masters-hero">
+    <div><span class="eyebrow">Master Data</span><h1>Brands &amp; Products</h1><p>Manage tyre brands and product sizes independently.</p></div>
+    <div class="hero-actions"><button type="button" (click)="downloadTemplate('Brands')">Brand Template</button><button type="button" (click)="downloadTemplate('Products')">Product Template</button></div>
+  </div>
+
+  @if (message()) { <div class="notice">✓ {{ message() }}</div> }
+
+  <div class="master-summary">
+    <article><div class="summary-icon blue">◆</div><div><span>Active Brands</span><strong>{{ brands().length }}</strong></div></article>
+    <article><div class="summary-icon violet">◈</div><div><span>Products / Sizes</span><strong>{{ products().length }}</strong></div></article>
+  </div>
+
+  <div class="master-grid">
+    <section class="master-card">
+      <div class="card-head"><div><span class="eyebrow">Brand Directory</span><h2>Brands</h2></div><span class="record-count">{{ brands().length }} records</span></div>
+      <div class="add-row"><div class="field"><span>Brand name</span><input [(ngModel)]="brandName" placeholder="Enter brand name"></div><button type="button" class="add-btn" (click)="addBrand()">＋ Add</button></div>
+      <div class="tools"><label class="upload-btn">⇧ Upload Excel<input type="file" accept=".xlsx" (change)="upload('Brands',$event)"></label></div>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Name</th><th class="actions-head">Actions</th></tr></thead><tbody>@for (row of brands(); track row.id) {<tr><td><span class="name-badge brand-badge">{{ row.name }}</span></td><td class="actions"><button type="button" class="delete-btn" (click)="deleteBrand(row.id)">Delete</button></td></tr>} @empty {<tr><td colspan="2"><div class="empty-state"><strong>No brands found</strong><small>Add manually or upload an Excel file.</small></div></td></tr>}</tbody></table></div>
+    </section>
+
+    <section class="master-card">
+      <div class="card-head"><div><span class="eyebrow">Size Directory</span><h2>Products / Sizes</h2></div><span class="record-count">{{ products().length }} records</span></div>
+      <div class="add-stack"><div class="field"><span>Product / Size</span><input [(ngModel)]="productName" placeholder="195/65R15"></div><div class="field"><span>Description</span><input [(ngModel)]="productDescription" placeholder="Optional description"></div><button type="button" class="add-btn" (click)="addProduct()">＋ Add</button></div>
+      <div class="tools"><label class="upload-btn">⇧ Upload Excel<input type="file" accept=".xlsx" (change)="upload('Products',$event)"></label></div>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Size / Product</th><th>Description</th><th class="actions-head">Actions</th></tr></thead><tbody>@for (row of products(); track row.id) {<tr><td><span class="name-badge product-badge">{{ row.name }}</span></td><td>{{ row.description || '-' }}</td><td class="actions"><button type="button" class="delete-btn" (click)="deleteProduct(row.id)">Delete</button></td></tr>} @empty {<tr><td colspan="3"><div class="empty-state"><strong>No products found</strong><small>Add manually or upload an Excel file.</small></div></td></tr>}</tbody></table></div>
+    </section>
+  </div>
+</section>

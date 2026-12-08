@@ -1,0 +1,50 @@
+<section class="create-page">
+  <div class="create-hero">
+    <div><span class="eyebrow">Invoice workflow</span><h1>{{ invoice ? 'Edit Invoice' : 'New Invoice' }}</h1><p>{{ invoice ? 'Update invoice details and recalculate totals.' : 'Create a sales invoice and calculate totals instantly.' }}</p></div>
+    <button type="button" class="hero-back" (click)="cancelled.emit()">← Back to List</button>
+  </div>
+
+  <form class="invoice-form" (ngSubmit)="submit()">
+    <section class="form-card">
+      <div class="section-head"><div class="section-icon">1</div><div><span>Invoice information</span><h2>Sale Details</h2></div></div>
+      <div class="form-grid">
+        <label class="field"><span>Invoice Date</span><input type="date" [(ngModel)]="model.invoiceDate" name="invoiceDate"></label>
+        <label class="field"><span>Salesman</span><select [(ngModel)]="model.salesManId" name="salesMan" required><option [ngValue]=null>Select salesman</option>@for (row of salesMen; track row.id) {<option [ngValue]="row.id">{{ row.name }}</option>}</select></label>
+        <label class="field"><span>Payment Method</span><select [(ngModel)]="model.paymentMethodId" name="payment" required><option [ngValue]=null>Select payment</option>@for (row of payments; track row.id) {<option [ngValue]="row.id">{{ row.name }}</option>}</select></label>
+      </div>
+    </section>
+
+    <section class="form-card items-card">
+      <div class="section-head items-head"><div class="section-title"><div class="section-icon">2</div><div><span>Invoice products</span><h2>Invoice Items</h2></div></div><button type="button" class="add-item-btn" (click)="addItem()">＋ Add Item</button></div>
+      @for (item of model.items; track $index) {
+        <div class="item-row">
+          <div class="item-number">{{ $index + 1 }}</div>
+          <label class="field"><span>Product / Size</span><select [(ngModel)]="item.productId" [name]="'product'+$index" required><option [ngValue]=null>Select product</option>@for (row of products; track row.id) {<option [ngValue]="row.id">{{ row.name }}</option>}</select></label>
+          <label class="field"><span>Brand</span><select [(ngModel)]="item.brandId" [name]="'brand'+$index" required><option [ngValue]=null>Select brand</option>@for (row of brands; track row.id) {<option [ngValue]="row.id">{{ row.name }}</option>}</select></label>
+          <label class="field"><span>Quantity</span><input type="number" min="1" [(ngModel)]="item.quantity" [name]="'qty'+$index"></label>
+          <label class="field"><span>Rate</span><input type="number" min="0" [(ngModel)]="item.rate" [name]="'rate'+$index"></label>
+          <button type="button" class="remove" (click)="removeItem($index)" [disabled]="model.items.length === 1" title="Remove item" aria-label="Remove invoice item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2Zm-3 6h12l-1 11H7L6 9Zm4 2v7h2v-7h-2Zm4 0v7h2v-7h-2Z"/></svg></button>
+        </div>
+      }
+    </section>
+
+    <section class="form-card totals-card">
+      <div class="section-head"><div class="section-icon">3</div><div><span>Final calculation</span><h2>Discount, Tax & Remarks</h2></div></div>
+      <div class="totals-layout">
+        <div class="form-grid totals-fields">
+          <label class="field"><span>Discount</span><input type="number" min="0" [(ngModel)]="model.discount" name="discount"></label>
+          <label class="field"><span>Tax</span><input type="number" min="0" [(ngModel)]="model.tax" name="tax"></label>
+          <label class="field full"><span>Remarks</span><textarea [(ngModel)]="model.remarks" name="remarks" placeholder="Optional invoice remarks"></textarea></label>
+        </div>
+        <aside class="summary-panel">
+          <div><span>Subtotal</span><strong>{{ subtotal | number:'1.2-2' }}</strong></div>
+          <div><span>Discount</span><strong>- {{ model.discount || 0 | number:'1.2-2' }}</strong></div>
+          <div><span>Tax</span><strong>+ {{ model.tax || 0 | number:'1.2-2' }}</strong></div>
+          <div class="grand-total"><span>Grand Total</span><strong>{{ grandTotal | number:'1.2-2' }}</strong></div>
+        </aside>
+      </div>
+      @if (error()) {<div class="error">{{ error() }}</div>}
+      <div class="form-actions"><button type="button" class="cancel-btn" (click)="cancelled.emit()">Cancel</button><button class="save-btn" type="submit">{{ invoice ? 'Update Invoice' : 'Save Invoice' }}</button></div>
+    </section>
+  </form>
+</section>

@@ -1,0 +1,29 @@
+<section class="stock-page">
+  <div class="stock-hero">
+    <div><span class="eyebrow">Inventory Management</span><h1>Stock In</h1><p>Record manual stock entries for product and brand combinations.</p></div>
+    <div class="hero-stat"><span>Stock entries</span><strong>{{ rows().length }}</strong></div>
+  </div>
+
+  @if (message()) { <div class="notice" [class.error-notice]="message().toLowerCase().includes('could')">✓ {{ message() }}</div> }
+
+  <div class="stock-layout">
+    <form class="entry-card" (ngSubmit)="submit()">
+      <div class="section-head"><div class="section-icon">＋</div><div><span>Manual entry</span><h2>New Stock Entry</h2></div></div>
+      <div class="form-grid">
+        <label class="field"><span>Stock Date</span><input type="date" [(ngModel)]="model.stockInDate" name="date"></label>
+        <label class="field"><span>Product / Size</span><select [(ngModel)]="model.productId" name="product" required><option [ngValue]="null">Select product</option>@for (row of products; track row.id) {<option [ngValue]="row.id">{{ row.name }}</option>}</select></label>
+        <label class="field"><span>Brand</span><select [(ngModel)]="model.brandId" name="brand" required><option [ngValue]="null">Select brand</option>@for (row of brands; track row.id) {<option [ngValue]="row.id">{{ row.name }}</option>}</select></label>
+        <label class="field"><span>Quantity</span><input type="number" min="1" [(ngModel)]="model.quantity" name="quantity" required></label>
+        <label class="field full"><span>Remarks</span><textarea [(ngModel)]="model.remarks" name="remarks" placeholder="Optional stock remarks"></textarea></label>
+      </div>
+      <div class="form-actions"><button type="submit" class="save-stock-btn">Save Stock Entry</button></div>
+    </form>
+
+    <section class="history-card">
+      <div class="card-head"><div><span class="eyebrow">Stock activity</span><h2>Stock History</h2></div><span class="record-count">{{ rows().length }} records</span></div>
+      <div class="table-tools"><label class="search-box"><span>⌕</span><input type="search" [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange()" placeholder="Search stock history..."></label><label class="page-size">Show<select [(ngModel)]="pageSize" (ngModelChange)="onPageSizeChange()"><option [ngValue]="10">10</option><option [ngValue]="25">25</option><option [ngValue]="50">50</option></select>entries</label></div>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>#</th><th>Date</th><th>Product</th><th>Brand</th><th>Qty</th><th>Created By</th></tr></thead><tbody>@for (row of pagedRows(rows(), ['stockInDate','productName','brandName','quantity','createdByName']); track row.id; let i = $index) {<tr><td>{{ (page - 1) * pageSize + i + 1 }}</td><td>{{ row.stockInDate | date:'dd MMM yyyy' }}</td><td><span class="product-badge">{{ row.productName }}</span></td><td><span class="brand-badge">{{ row.brandName }}</span></td><td><strong>{{ row.quantity }}</strong></td><td>{{ row.createdByName }}</td></tr>}@empty {<tr><td colspan="6"><div class="empty-state"><strong>No stock entries yet</strong><small>Add your first manual stock entry.</small></div></td></tr>}</tbody></table></div>
+      <div class="pagination-bar"><span>Showing {{ showingStart(rows(), ['stockInDate','productName','brandName','quantity','createdByName']) }} to {{ showingEnd(rows(), ['stockInDate','productName','brandName','quantity','createdByName']) }} of {{ filteredRows(rows(), ['stockInDate','productName','brandName','quantity','createdByName']).length }} entries</span><div class="pagination"><button type="button" (click)="goToPage(page - 1, totalPages(rows(), ['stockInDate','productName','brandName','quantity','createdByName']))" [disabled]="page === 1">‹</button>@for (item of pages(rows(), ['stockInDate','productName','brandName','quantity','createdByName']); track item) {<button type="button" [class.active]="page === item" (click)="goToPage(item, totalPages(rows(), ['stockInDate','productName','brandName','quantity','createdByName']))">{{ item }}</button>}<button type="button" (click)="goToPage(page + 1, totalPages(rows(), ['stockInDate','productName','brandName','quantity','createdByName']))" [disabled]="page === totalPages(rows(), ['stockInDate','productName','brandName','quantity','createdByName'])">›</button></div></div>
+    </section>
+  </div>
+</section>
