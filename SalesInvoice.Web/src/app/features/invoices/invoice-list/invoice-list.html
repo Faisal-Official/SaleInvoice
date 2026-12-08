@@ -1,0 +1,89 @@
+@if (showCreate()) {
+  <app-invoice-create [invoice]="editingInvoice()" (saved)="invoiceSaved($event)" (cancelled)="closeCreate()" />
+} @else {
+  <section class="invoice-page">
+    <div class="invoice-hero">
+      <div>
+        <span class="eyebrow">Invoice Management</span>
+        <h1>Invoices</h1>
+        <p>Review, print and export all sales invoices.</p>
+      </div>
+      <button type="button" class="hero-button" (click)="openCreate()"><span>＋</span><div><strong>New Invoice</strong><small>Create a sales invoice</small></div></button>
+    </div>
+
+    @if (successMessage()) { <div class="success-card">✓ {{ successMessage() }}</div> }
+    @if (actionMessage()) { <div class="error-card">{{ actionMessage() }}</div> }
+
+    <div class="invoice-summary">
+      <article><div class="summary-icon blue">▤</div><div><span>Total invoices</span><strong>{{ invoices().length }}</strong></div></article>
+      <article><div class="summary-icon green">₨</div><div><span>Total value</span><strong>{{ totalValue | number:'1.2-2' }}</strong></div></article>
+      <article><div class="summary-icon violet">◷</div><div><span>Recent activity</span><strong>{{ invoices().length ? 'Active' : 'No records' }}</strong></div></article>
+    </div>
+
+    <div class="invoice-card">
+      <div class="card-head"><div><span class="eyebrow">Invoice records</span><h2>All Invoices</h2></div><span class="record-count">{{ invoices().length }} records</span></div>
+      <div class="table-tools"><label class="search-box"><span>⌕</span><input type="search" [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange()" placeholder="Search invoices..."></label><label class="page-size">Show<select [(ngModel)]="pageSize" (ngModelChange)="onPageSizeChange()"><option [ngValue]="10">10</option><option [ngValue]="25">25</option><option [ngValue]="50">50</option></select>entries</label></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Invoice</th><th>Date</th><th>Salesman</th><th>Payment</th><th>Created By</th><th class="amount">Total</th><th class="actions-head">Actions</th></tr></thead>
+          <tbody>
+            @for (row of pagedRows(invoices(), ['invoiceNumber','invoiceDate','salesManName','paymentMethodName','createdByName','grandTotal']); track row.id; let i = $index) {
+              <tr>
+                <td><span class="invoice-number">{{ row.invoiceNumber }}</span></td>
+                <td>{{ row.invoiceDate | date:'dd MMM yyyy' }}</td>
+                <td><span class="person-cell">{{ row.salesManName || '-' }}</span></td>
+                <td><span class="payment-pill">{{ row.paymentMethodName }}</span></td>
+                <td>{{ row.createdByName }}</td>
+                <td class="amount"><strong>{{ row.grandTotal | number:'1.2-2' }}</strong></td>
+                <td class="actions"><button type="button" class="export-btn view" (click)="openView(row)" title="View invoice" aria-label="View invoice {{ row.invoiceNumber }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5C6.5 5 3 12 3 12s3.5 7 9 7 9-7 9-7-3.5-7-9-7Zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm0-2.5A1.5 1.5 0 1 0 12 10a1.5 1.5 0 0 0 0 3Z"/></svg></button><button type="button" class="export-btn delete" (click)="deleteInvoice(row)" [disabled]="deletingId() === row.id" [title]="deletingId() === row.id ? 'Deleting...' : 'Delete invoice'" [attr.aria-label]="'Delete invoice ' + row.invoiceNumber"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2Zm-3 6h12l-1 11H7L6 9Zm4 2v7h2v-7h-2Zm4 0v7h2v-7h-2Z"/></svg></button><button type="button" class="export-btn pdf" (click)="pdf(row)" title="Open PDF" aria-label="Open PDF for invoice {{ row.invoiceNumber }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6V2Zm8 2v5h5l-5-5ZM8 14h8v2H8v-2Zm0 3h6v2H8v-2Z"/></svg></button><button type="button" class="export-btn excel" (click)="excel(row)" title="Download Excel" aria-label="Download Excel for invoice {{ row.invoiceNumber }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6v20h12V6l-4-4Zm0 2.5L17.5 8H14V4.5ZM8 10h8v2H8v-2Zm0 3h8v2H8v-2Zm0 3h8v2H8v-2Z"/></svg></button></td>
+              </tr>
+            } @empty {
+              <tr><td colspan="7"><div class="empty-state"><span>▤</span><strong>No invoices found</strong><small>Click New Invoice to create your first sale.</small></div></td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination-bar"><span>Showing {{ showingStart(invoices(), ['invoiceNumber','invoiceDate','salesManName','paymentMethodName','createdByName','grandTotal']) }} to {{ showingEnd(invoices(), ['invoiceNumber','invoiceDate','salesManName','paymentMethodName','createdByName','grandTotal']) }} of {{ filteredRows(invoices(), ['invoiceNumber','invoiceDate','salesManName','paymentMethodName','createdByName','grandTotal']).length }} entries</span><div class="pagination"><button type="button" (click)="goToPage(page - 1, totalPages(invoices(), ['invoiceNumber','invoiceDate','salesManName','paymentMethodName','createdByName','grandTotal']))" [disabled]="page === 1">‹</button>@for (item of pages(invoices(), ['invoiceNumber','invoiceDate','salesManName','paymentMethodName','createdByName','grandTotal']); track item) {<button type="button" [class.active]="page === item" (click)="goToPage(item, totalPages(invoices(), ['invoiceNumber','invoiceDate','salesManName','paymentMethodName','createdByName','grandTotal']))">{{ item }}</button>}<button type="button" (click)="goToPage(page + 1, totalPages(invoices(), ['invoiceNumber','invoiceDate','salesManName','paymentMethodName','createdByName','grandTotal']))" [disabled]="page === totalPages(invoices(), ['invoiceNumber','invoiceDate','salesManName','paymentMethodName','createdByName','grandTotal'])">›</button></div></div>
+    </div>
+
+    @if (printOpen()) {
+      <div class="modal-backdrop" (click)="closePrintPreview()">
+        <section class="print-modal" (click)="$event.stopPropagation()">
+          <div class="modal-head"><div><span class="eyebrow">Print Preview</span><h2>{{ previewInvoice()?.invoiceNumber || 'Invoice' }}</h2></div><button type="button" (click)="closePrintPreview()">×</button></div>
+          <div class="print-options">
+            <label><span>Paper Size</span><select [(ngModel)]="paper" (ngModelChange)="changePrintOptions(previewInvoice())"><option>A4</option><option>A5</option><option>Thermal</option></select></label>
+          </div>
+          @if (printUrl()) { <iframe [src]="printUrl()"></iframe> }
+          <div class="modal-actions"><button type="button" class="cancel-btn" (click)="closePrintPreview()">Close</button><button type="button" class="download-btn" (click)="downloadPrintPreview(previewInvoice())">Download PDF</button><button type="button" class="print-action" (click)="printPreview()">Print</button></div>
+        </section>
+      </div>
+    }
+
+    @if (viewOpen()) {
+      <div class="modal-backdrop view-backdrop" (click)="closeView()">
+        <section class="view-modal" (click)="$event.stopPropagation()">
+          <div class="modal-head"><div><span class="eyebrow">Invoice Details</span><h2>{{ viewingInvoice()?.invoiceNumber }}</h2></div><button type="button" (click)="closeView()">×</button></div>
+
+          <div class="view-info-grid">
+            <div><span>Invoice Date</span><strong>{{ viewingInvoice()?.invoiceDate | date:'dd MMM yyyy' }}</strong></div>
+            <div><span>Salesman</span><strong>{{ viewingInvoice()?.salesManName || '-' }}</strong></div>
+            <div><span>Payment Method</span><strong>{{ viewingInvoice()?.paymentMethodName || '-' }}</strong></div>
+            <div><span>Created By</span><strong>{{ viewingInvoice()?.createdByName || '-' }}</strong></div>
+          </div>
+
+          <div class="view-items table-wrap">
+            <table class="data-table"><thead><tr><th>Size / Product</th><th>Brand</th><th>Quantity</th><th>Rate</th><th class="amount">Amount</th></tr></thead><tbody>@for (item of viewingInvoice()?.items || []; track item.id) {<tr><td>{{ item.productName }}</td><td>{{ item.brandName }}</td><td>{{ item.quantity }}</td><td>{{ item.rate | number:'1.2-2' }}</td><td class="amount"><strong>{{ item.amount | number:'1.2-2' }}</strong></td></tr>} @empty {<tr><td colspan="5">No items found</td></tr>}</tbody></table>
+          </div>
+
+          <div class="view-bottom">
+            <div class="view-remarks"><span>Remarks</span><p>{{ viewingInvoice()?.remarks || 'No remarks' }}</p></div>
+            <div class="view-totals"><div><span>Subtotal</span><strong>{{ viewingInvoice()?.subTotal | number:'1.2-2' }}</strong></div><div><span>Discount</span><strong>{{ viewingInvoice()?.discount | number:'1.2-2' }}</strong></div><div><span>Tax</span><strong>{{ viewingInvoice()?.tax | number:'1.2-2' }}</strong></div><div class="grand"><span>Grand Total</span><strong>{{ viewingInvoice()?.grandTotal | number:'1.2-2' }}</strong></div></div>
+          </div>
+
+          <div class="modal-actions"><button type="button" class="cancel-btn" (click)="closeView()">Close</button></div>
+        </section>
+      </div>
+    }
+  </section>
+}

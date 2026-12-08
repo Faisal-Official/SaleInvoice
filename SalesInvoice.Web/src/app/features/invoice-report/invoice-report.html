@@ -1,0 +1,101 @@
+<section class="report-page">
+  <div class="report-hero">
+    <div>
+      <span class="eyebrow">Invoice Reports</span>
+      <h1>Invoice Report</h1>
+      <p>Filter, preview, print and export invoices by date range.</p>
+    </div>
+  </div>
+
+  <div class="filter-card">
+    <label class="field"><span>From Date</span><input type="date" [(ngModel)]="fromDate"></label>
+    <label class="field"><span>To Date</span><input type="date" [(ngModel)]="toDate"></label>
+    <label class="field"><span>Paper Size</span><select [(ngModel)]="paper"><option>A4</option><option>A5</option><option>Thermal</option></select></label>
+    <button type="button" class="filter-btn" (click)="load()">Apply Filter</button>
+  </div>
+
+  <div class="report-summary">
+    <article><div class="summary-icon blue">▤</div><div><span>Invoices</span><strong>{{ invoices().length }}</strong></div></article>
+    <article><div class="summary-icon green">₨</div><div><span>Total Value</span><strong>{{ totalValue | number:'1.2-2' }}</strong></div></article>
+  </div>
+
+  <div class="report-card">
+    <div class="card-head">
+      <div>
+        <span class="eyebrow">Date Filtered Records</span>
+        <h2>Invoice Report</h2>
+      </div>
+      <div class="export-actions">
+        <button type="button" class="print-btn" (click)="openPrintPreview()" title="Print preview" aria-label="Print preview">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7h2a2 2 0 0 1 2 2v7h-4v4H6v-4H2v-7a2 2 0 0 1 2-2h2Zm2-5v5h8V4H8Zm8 14H8v3h8v-3Zm2-7a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></svg>
+        </button>
+        <button type="button" class="pdf-btn" (click)="downloadBulkPdf()" title="Download PDF" aria-label="Download PDF">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6V2Zm8 2v5h5l-5-5ZM8 14h8v2H8v-2Zm0 3h6v2H8v-2Z"/></svg>
+        </button>
+        <button type="button" class="excel-btn" (click)="downloadBulkExcel()" title="Download Excel" aria-label="Download Excel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6v20h12V6l-4-4Zm0 2.5L17.5 8H14V4.5ZM8 10h8v2H8v-2Zm0 3h8v2H8v-2Zm0 3h8v2H8v-2Z"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="table-tools">
+      <label class="search-box"><span>⌕</span><input type="search" [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange()" placeholder="Search invoices..."></label>
+      <label class="page-size">Show<select [(ngModel)]="pageSize" (ngModelChange)="onPageSizeChange()"><option [ngValue]="10">10</option><option [ngValue]="25">25</option><option [ngValue]="50">50</option></select>entries</label>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>#</th><th>Invoice</th><th>Date</th><th>Salesman</th><th>Payment</th><th>Created By</th><th class="amount">Total</th></tr>
+        </thead>
+        <tbody>
+          @for (row of pagedRows(invoices(), ['invoiceNumber','invoiceDate','salesManName','paymentMethodName','createdByName','grandTotal']); track row.id; let i = $index) {
+            <tr>
+              <td>{{ (page - 1) * pageSize + i + 1 }}</td>
+              <td><strong>{{ row.invoiceNumber }}</strong></td>
+              <td>{{ row.invoiceDate | date:'dd MMM yyyy' }}</td>
+              <td>{{ row.salesManName }}</td>
+              <td><span class="payment-pill">{{ row.paymentMethodName }}</span></td>
+              <td>{{ row.createdByName }}</td>
+              <td class="amount"><strong>{{ row.grandTotal | number:'1.2-2' }}</strong></td>
+            </tr>
+          }@empty {
+            <tr>
+              <td colspan="7">
+                <div class="empty-state"><strong>No invoices found</strong><small>Change the date range to find invoices.</small></div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="pagination-bar">
+      <span>Showing {{ showingStart(invoices(), ['invoiceNumber','invoiceDate','salesManName','paymentMethodName','createdByName','grandTotal']) }} to {{ showingEnd(invoices(), ['invoiceNumber','invoiceDate','salesManName','paymentMethodName','createdByName','grandTotal']) }} of {{ filteredRows(invoices(), ['invoiceNumber','invoiceDate','salesManName','paymentMethodName','createdByName','grandTotal']).length }} entries</span>
+      <div class="pagination">
+        <button type="button" (click)="goToPage(page - 1, totalPages(invoices(), ['invoiceNumber','invoiceDate','salesManName','paymentMethodName','createdByName','grandTotal']))" [disabled]="page === 1">‹</button>
+        @for (item of pages(invoices(), ['invoiceNumber','invoiceDate','salesManName','paymentMethodName','createdByName','grandTotal']); track item) {
+          <button type="button" [class.active]="page === item" (click)="goToPage(item, totalPages(invoices(), ['invoiceNumber','invoiceDate','salesManName','paymentMethodName','createdByName','grandTotal']))">{{ item }}</button>
+        }
+        <button type="button" (click)="goToPage(page + 1, totalPages(invoices(), ['invoiceNumber','invoiceDate','salesManName','paymentMethodName','createdByName','grandTotal']))" [disabled]="page === totalPages(invoices(), ['invoiceNumber','invoiceDate','salesManName','paymentMethodName','createdByName','grandTotal'])">›</button>
+      </div>
+    </div>
+  </div>
+
+  @if (printOpen()) {
+    <div class="modal-backdrop" (click)="closePrintPreview()">
+      <section class="print-modal" (click)="$event.stopPropagation()">
+        <div class="modal-head">
+          <div>
+            <span class="eyebrow">Print Preview</span>
+            <h2>Bulk Invoice PDF</h2>
+          </div>
+          <button type="button" (click)="closePrintPreview()">×</button>
+        </div>
+        <div class="print-options"><span>{{ paper }}</span></div>
+        @if (printUrl()) { <iframe [src]="printUrl()"></iframe> }
+        <div class="modal-actions">
+          <button type="button" class="cancel-btn" (click)="closePrintPreview()">Close</button>
+          <button type="button" class="print-action" (click)="printPreview()">Print</button>
+        </div>
+      </section>
+    </div>
+  }
+</section>
